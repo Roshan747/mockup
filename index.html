@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI Mockup Studio | 5‑Frame Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f4f7fc; }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .loader-modern {
+            border-top-color: #4f46e5;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .btn-primary {
+            background: linear-gradient(105deg, #4f46e5 0%, #6366f1 100%);
+            box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.3);
+        }
+        .mockup-card {
+            transition: transform 0.2s ease, box-shadow 0.2s;
+        }
+        .mockup-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 glass-nav px-4 lg:px-8 py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-2.5 rounded-xl shadow-md shadow-indigo-200/50">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-gray-900">Mockup<span class="text-indigo-600">AI</span></h1>
+                <p class="text-xs text-gray-500 hidden sm:block">5‑frame burst • Smart Mockup Engine</p>
+            </div>
+        </div>
+        <div id="auth-zone" class="flex items-center gap-4">
+            <button id="btn-login" class="flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-md">
+                <i class="fa-brands fa-google text-amber-400"></i> Sign in with Google
+            </button>
+            <div id="user-profile" class="hidden flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p id="user-name" class="text-sm font-bold text-gray-800"></p>
+                    <span class="inline-block bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-md">Creator</span>
+                </div>
+                <img id="user-avatar" src="" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-indigo-500 object-cover shadow-sm">
+                <button id="btn-logout" class="text-gray-400 hover:text-red-500 p-2 transition" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOP AD -->
+    <div class="max-w-7xl mx-auto px-4 mt-6">
+        <div class="w-full bg-white border border-gray-200 rounded-xl p-2 text-center text-xs text-gray-400 tracking-wider shadow-sm">
+            <p class="mb-1 uppercase font-bold text-[10px] text-gray-400">Ad placement</p>
+            <div class="bg-gray-50 ad-slot-sim py-6 rounded border border-dashed border-gray-300 text-gray-400 text-sm">⚡ High‑performance Mockup Network</div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- LEFT PANEL: CONTROLS -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            <div id="app-controls-wrapper" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm relative overflow-hidden">
+                <!-- AUTH OVERLAY (dynamic) -->
+                <div id="auth-lockout-overlay" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center rounded-2xl">
+                    <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4 text-2xl"><i class="fa-solid fa-shield-haltered"></i></div>
+                    <h3 class="text-xl font-extrabold text-gray-900 mb-2">Unlock 5‑Frame Studio</h3>
+                    <p class="text-sm text-gray-500 mb-6">Sign in with Google to generate 5 unique mockups at once using AI.</p>
+                    <button id="overlay-login-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl transition w-full flex items-center justify-center gap-3"><i class="fa-brands fa-google"></i> Continue with Google</button>
+                </div>
+
+                <h2 class="text-lg font-extrabold text-gray-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-sliders text-indigo-600"></i> Batch Configurator</h2>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">📁 Frame Category</label>
+                    <select id="filter-category" class="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">All Frames (200+ templates)</option>
+                        <option value="Smartphones">📱 Smartphones & Devices</option>
+                        <option value="Laptops">💻 Laptops & MacBooks</option>
+                        <option value="Apparel">👕 Apparel & Merch</option>
+                        <option value="Print">📖 Print & Packaging</option>
+                    </select>
+                </div>
+
+                <!-- IMAGE UPLOAD -->
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">🖼️ Upload your design (optional)</label>
+                    <div class="border-2 border-dashed border-gray-200 hover:border-indigo-500 rounded-xl p-4 bg-gray-50 text-center transition cursor-pointer relative group">
+                        <input type="file" id="file-uploader" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-10">
+                        <div id="upload-prompt" class="flex flex-col items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover:text-indigo-600"></i>
+                            <p class="text-xs font-medium text-gray-600">Upload artwork (PNG, JPG)</p>
+                        </div>
+                        <div id="upload-preview-container" class="hidden flex items-center justify-between bg-white border p-2 rounded-lg">
+                            <div class="flex items-center gap-2"><img id="uploaded-thumbnail" class="w-8 h-8 rounded object-cover"><span id="uploaded-filename" class="text-xs truncate max-w-[120px]"></span></div>
+                            <button id="btn-remove-file" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROMPT INPUT -->
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">✨ Creative prompt (text or style)</label>
+                    <textarea id="vibe-prompt" rows="2" placeholder="Describe the mood, lighting, environment… e.g., 'coffee shop morning light, wooden table, soft shadows'" class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <p class="text-[11px] text-gray-400 mt-1">⇢ Provide an image OR a prompt (or both). Image will be used as main design overlay.</p>
+                </div>
+
+                <button id="btn-render" class="w-full btn-primary text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate 5 Mockups → 
+                </button>
+            </div>
+
+            <!-- UPGRADE CARD -->
+            <div class="bg-gradient-to-br from-gray-900 to-slate-800 text-white rounded-2xl p-6 shadow-md relative overflow-hidden">
+                <div class="absolute -right-8 -bottom-8 text-white/5 text-8xl font-black">PRO</div>
+                <h3 class="text-md font-extrabold mb-1 flex items-center gap-2"><i class="fa-solid fa-gem text-amber-400"></i> Lifetime Creator Pass</h3>
+                <p class="text-xs text-gray-300 mb-4">Free: 3 batches (5 frames each). Upgrade → Unlimited batches + HD priority.</p>
+                <div class="flex items-center justify-between border-t border-white/10 pt-4">
+                    <div><span class="text-xs text-gray-400">One-time</span><span class="text-2xl font-black">₹599</span></div>
+                    <a href="https://rzp.io/rzp/2l0IGIG" target="_blank" class="bg-amber-400 hover:bg-amber-500 text-gray-950 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-md">Upgrade Pro →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: GRID RESULTS (5 frames) -->
+        <section class="lg:col-span-8 flex flex-col gap-6">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                    <h2 class="text-lg font-extrabold text-gray-900">🎨 5‑Frame Gallery</h2>
+                    <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-medium">Pollinations Flux</span></div>
+                </div>
+                <div id="canvas-status-desc" class="text-xs text-gray-500 mb-4 flex items-center justify-between">
+                    <span>✨ Upload image or write prompt → generate 5 variations</span>
+                    <span id="usage-counter" class="text-indigo-600 font-bold text-xs bg-indigo-50 px-2 py-1 rounded-full">0/3 batches today</span>
+                </div>
+
+                <!-- RESULTS GRID (dynamic 5 cards) -->
+                <div id="results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 gap-5 min-h-[400px]">
+                    <div class="col-span-full flex flex-col items-center justify-center p-12 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                        <i class="fa-solid fa-cube text-4xl text-gray-300 mb-3"></i>
+                        <p class="text-sm text-gray-500">No mockups yet. Select category, provide image/prompt and click "Generate 5 Mockups".</p>
+                    </div>
+                </div>
+
+                <!-- hidden loader overlay for grid (we'll show inline loading) -->
+                <div id="batch-loader" class="hidden mt-6 text-center py-8 bg-gray-50 rounded-xl">
+                    <div class="loader-modern rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mx-auto mb-3"></div>
+                    <p class="text-sm font-medium text-gray-700">Generating 5 professional mockups ...</p>
+                    <p class="text-xs text-gray-400">This may take 15–20 seconds</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-7xl mx-auto px-4 pb-12 mt-4">
+        <div class="w-full bg-white border border-gray-200 rounded-xl p-2 text-center text-xs text-gray-400 shadow-sm">
+            <div class="bg-gray-50 py-6 rounded border border-dashed border-gray-200">🚀 AI Mockup Delivery Network — 5x batch smart rendering</div>
+        </div>
+        <div class="text-center text-xs text-gray-400 mt-6">© 2026 MockupAI • 5‑frame generator | Secure Google Auth</div>
+    </footer>
+
+    <!-- PAYWALL MODAL -->
+    <div id="paywall-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl text-center">
+            <div class="w-16 h-16 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-crown"></i></div>
+            <h3 class="text-2xl font-black text-gray-900 mb-2">Batch limit reached</h3>
+            <p class="text-sm text-gray-500 mb-6">You used 3 free batches (5 frames each). Upgrade for unlimited generations & full HD exports.</p>
+            <div class="bg-gray-50 rounded-2xl p-4 mb-6 flex items-center justify-between text-left"><div><span class="text-xs font-bold text-indigo-600">Pro Unlimited</span><span class="text-xs block">Unlimited 5‑frame bursts</span></div><div class="text-right"><span class="text-xl font-extrabold">₹599</span><span class="text-[10px] block">Lifetime</span></div></div>
+            <a href="https://rzp.io/rzp/2l0IGIG" target="_blank" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition block mb-3">Upgrade to Pro →</a>
+            <button id="btn-close-paywall" class="text-xs text-gray-400 hover:text-gray-600">Maybe later</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+        { "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js", "firebase/auth": "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js" } }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "firebase/app";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "firebase/auth";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBOzA1ITofIH_gMP41i35lB1EvpGWzdvkk",
+            authDomain: "gen-lang-client-0416006449.firebaseapp.com",
+            projectId: "gen-lang-client-0416006449",
+            storageBucket: "gen-lang-client-0416006449.firebasestorage.app",
+            messagingSenderId: "102379020546",
+            appId: "1:102379020546:web:c250a96510e9e2a84c621b"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const POLLINATIONS_API_KEY = "sk_yF21e2ISnQNHaUVwcgxVPRxfgkgiILqH";
+
+        // ---------- MOCKUP DATABASE (200+) ----------
+        const categoriesList = ["Smartphones","Laptops","Apparel","Print"];
+        const scenarios = ["minimalist white desk with soft light","cozy coffee table with plants","studio gradient background","modern glass desk urban loft","warm wooden home office"];
+        const variants = ["Premium","Ultra Minimal","Cinematic","Ambient","Lifestyle"];
+        let MOCKUP_DATABASE = [];
+        let idx=1;
+        categoriesList.forEach(cat=>{
+            let obj = "device mockup frame";
+            if(cat==="Smartphones") obj = "edge-to-edge smartphone display";
+            if(cat==="Laptops") obj = "sleek laptop screen mockup";
+            if(cat==="Apparel") obj = "cotton t-shirt design placement";
+            if(cat==="Print") obj = "hardcover book mockup";
+            for(let s of scenarios) for(let v of variants) for(let i=1;i<=10;i++) MOCKUP_DATABASE.push({ id:`f-${idx++}`, category:cat, name:`${cat} — ${v} ${i}`, basePrompt:`Professional commercial mockup photography showing a ${obj}, ${s}, 8K, perfect composition, product showcase.` });
+        });
+
+        // DOM references
+        const btnLogin = document.getElementById('btn-login'), overlayBtn = document.getElementById('overlay-login-btn');
+        const userProfile = document.getElementById('user-profile'), userNameSpan = document.getElementById('user-name'), userAvatarImg = document.getElementById('user-avatar'), btnLogout = document.getElementById('btn-logout');
+        const authOverlay = document.getElementById('auth-lockout-overlay');
+        const filterSelect = document.getElementById('filter-category'), frameSelector = document.getElementById('frame-selector'); // keep but we will not use single frame, we pick 5 random from filtered
+        const fileInput = document.getElementById('file-uploader'), uploadPromptDiv = document.getElementById('upload-prompt'), previewContainer = document.getElementById('upload-preview-container'), thumbImg = document.getElementById('uploaded-thumbnail'), fileNameSpan = document.getElementById('uploaded-filename'), removeFileBtn = document.getElementById('btn-remove-file');
+        const promptTextarea = document.getElementById('vibe-prompt');
+        const renderBtn = document.getElementById('btn-render');
+        const resultsGrid = document.getElementById('results-grid');
+        const batchLoader = document.getElementById('batch-loader');
+        const usageCounterSpan = document.getElementById('usage-counter');
+        const paywallModal = document.getElementById('paywall-modal'), closePaywall = document.getElementById('btn-close-paywall');
+        const canvasStatus = document.getElementById('canvas-status-desc');
+
+        // state
+        let currentUser = null;
+        let batchUsageCount = 0;        // 3 batches per day (each batch = 5 frames)
+        let uploadedBase64 = null;
+        let uploadedFileObj = null;
+
+        // helper: get 5 distinct frames from current category (or all)
+        function getFiveRandomFrames(categoryFilter = "all") {
+            let filtered = categoryFilter === "all" ? [...MOCKUP_DATABASE] : MOCKUP_DATABASE.filter(f => f.category === categoryFilter);
+            if(filtered.length === 0) filtered = [...MOCKUP_DATABASE];
+            // shuffle and pick first 5 (or less if not enough, but we have 200+)
+            for(let i=filtered.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [filtered[i],filtered[j]]=[filtered[j],filtered[i]]; }
+            return filtered.slice(0,5);
+        }
+
+        // reset grid to empty state
+        function resetGrid() {
+            resultsGrid.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center p-12 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                <i class="fa-solid fa-cube text-4xl text-gray-300 mb-3"></i>
+                <p class="text-sm text-gray-500">No mockups yet. Upload image or write prompt → generate 5 variations.</p>
+            </div>`;
+        }
+
+        // generate one mockup via Pollinations (supports image + text)
+        async function generateSingleMockup(frame, userImageBase64, userPromptText) {
+            // Build prompt: frame base + user style
+            let styleExtra = userPromptText ? ` Additional environment mood: ${userPromptText}.` : " Clean studio lighting, realistic shadows, high quality.";
+            let finalPrompt = `${frame.basePrompt} The screen / canvas displays the user's provided artwork seamlessly. ${styleExtra}`;
+            
+            // if we have user image, we can encode as base64 dataURL and pass as 'image' param (Pollinations flux supports)
+            let url = `https://gen.pollinations.ai/image/${encodeURIComponent(finalPrompt)}?model=flux&width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}&enhance=true&key=${POLLINATIONS_API_KEY}`;
+            if (userImageBase64) {
+                // pass image as raw base64 dataURL (remove prefix? but API expects image param)
+                const rawBase64 = userImageBase64.split(',')[1] || userImageBase64;
+                url = `https://gen.pollinations.ai/image/${encodeURIComponent(finalPrompt)}?model=flux&width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*999999)}&enhance=true&image=${encodeURIComponent(rawBase64)}&key=${POLLINATIONS_API_KEY}`;
+            }
+            // fetch image as blob to ensure valid
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const blob = await response.blob();
+                return URL.createObjectURL(blob);
+            } catch (err) {
+                console.warn("Pollinations error, falling back to direct img src");
+                return url; // fallback
+            }
+        }
+
+        // BATCH GENERATION: 5 frames
+        async function generateBatch() {
+            if (!currentUser) { alert("Please sign in with Google."); return; }
+            if (batchUsageCount >= 3) { paywallModal.classList.remove('hidden'); return; }
+            
+            const hasImage = uploadedBase64 !== null;
+            const hasPrompt = promptTextarea.value.trim().length > 0;
+            if (!hasImage && !hasPrompt) {
+                alert("Please upload an image OR enter a creative prompt to generate mockups.");
+                return;
+            }
+            
+            const category = filterSelect.value;
+            const frames = getFiveRandomFrames(category);
+            if (frames.length === 0) { alert("No frames available. Try another category."); return; }
+            
+            // UI loading
+            resultsGrid.innerHTML = "";
+            batchLoader.classList.remove('hidden');
+            renderBtn.disabled = true;
+            canvasStatus.innerHTML = "<span class='text-indigo-600'>⚡ Generating 5 professional mockups ...</span>";
+            
+            const imageForGeneration = uploadedBase64; // base64 or null
+            const promptForStyle = promptTextarea.value.trim();
+            
+            // Promise all for 5 frames
+            const generationPromises = frames.map(frame => generateSingleMockup(frame, imageForGeneration, promptForStyle));
+            
+            try {
+                const imageUrls = await Promise.all(generationPromises);
+                // display grid cards
+                resultsGrid.innerHTML = "";
+                for (let i = 0; i < frames.length; i++) {
+                    const frame = frames[i];
+                    const imgUrl = imageUrls[i];
+                    const card = document.createElement('div');
+                    card.className = "mockup-card bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm flex flex-col";
+                    card.innerHTML = `
+                        <div class="relative bg-gray-100 h-48 flex items-center justify-center p-2">
+                            <img src="${imgUrl}" alt="mockup preview" class="max-h-full max-w-full object-contain" loading="lazy">
+                        </div>
+                        <div class="p-3 border-t border-gray-100">
+                            <h3 class="text-xs font-bold text-gray-800 truncate">${frame.name}</h3>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[10px] text-gray-400">AI mockup</span>
+                                <button class="download-single-btn text-indigo-600 text-xs font-semibold bg-indigo-50 px-2 py-1 rounded" data-url="${imgUrl}" data-name="${frame.name.replace(/[^a-z0-9]/gi, '_')}">⬇ Download</button>
+                            </div>
+                        </div>
+                    `;
+                    resultsGrid.appendChild(card);
+                }
+                // attach download events to each button
+                document.querySelectorAll('.download-single-btn').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        e.preventDefault();
+                        const url = btn.getAttribute('data-url');
+                        const fname = btn.getAttribute('data-name') || 'mockup';
+                        try {
+                            const resp = await fetch(url);
+                            const blob = await resp.blob();
+                            const dlUrl = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = dlUrl;
+                            a.download = `mockup_${fname}_${Date.now()}.png`;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(dlUrl);
+                        } catch (err) {
+                            window.open(url, '_blank');
+                        }
+                    });
+                });
+                batchUsageCount++;
+                usageCounterSpan.innerText = `${batchUsageCount}/3 batches today`;
+                canvasStatus.innerHTML = `<span class="text-green-600">✅ 5 mockups generated! Download individually.</span>`;
+            } catch (err) {
+                console.error(err);
+                alert("Generation error: " + err.message);
+                resetGrid();
+            } finally {
+                batchLoader.classList.add('hidden');
+                renderBtn.disabled = false;
+            }
+        }
+
+        // File upload handlers
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { alert("Upload an image file."); return; }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedBase64 = ev.target.result;
+                thumbImg.src = uploadedBase64;
+                fileNameSpan.textContent = file.name;
+                uploadPromptDiv.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+        removeFileBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            uploadedBase64 = null;
+            uploadPromptDiv.classList.remove('hidden');
+            previewContainer.classList.add('hidden');
+        });
+
+        // Auth & UI sync
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                userNameSpan.textContent = user.displayName?.split(' ')[0] || "Creator";
+                userAvatarImg.src = user.photoURL || `https://ui-avatars.com/api/?background=4f46e5&color=fff&name=${user.displayName || 'User'}`;
+                btnLogin.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                authOverlay.classList.add('hidden');
+                batchUsageCount = 0;
+                usageCounterSpan.innerText = `0/3 batches today`;
+                resetGrid();
+            } else {
+                currentUser = null;
+                btnLogin.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+                authOverlay.classList.remove('hidden');
+                batchUsageCount = 0;
+                resetGrid();
+                uploadedBase64 = null;
+                previewContainer.classList.add('hidden');
+                uploadPromptDiv.classList.remove('hidden');
+                fileInput.value = '';
+            }
+        });
+
+        const handleSignIn = () => signInWithPopup(auth, provider).catch(err => alert("Popup blocked or error: "+err.message));
+        btnLogin.addEventListener('click', handleSignIn);
+        overlayBtn.addEventListener('click', handleSignIn);
+        btnLogout.addEventListener('click', () => signOut(auth));
+        renderBtn.addEventListener('click', generateBatch);
+        closePaywall.addEventListener('click', () => paywallModal.classList.add('hidden'));
+
+        // initial frame selector not used but we keep dropdown for filtering only; update UI
+        console.log("5‑frame generator ready — image or prompt, 5 unique mockups at once.");
+    </script>
+</body>
+</html>
